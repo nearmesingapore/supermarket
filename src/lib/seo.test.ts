@@ -204,6 +204,9 @@ describe("getSitemapPaths", () => {
   test("lists crawlable public pages as slash-terminated final URLs and excludes the search page", () => {
     expect(getSitemapPaths(directoryData)).toEqual([
       "/",
+      "/about/",
+      "/contact/",
+      "/privacy-policy/",
       "/directory/",
       "/supermarkets/",
       "/grocery-stores/",

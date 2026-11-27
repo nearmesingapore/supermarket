@@ -524,7 +524,7 @@ async function loadDirectoryData(): Promise<DirectoryData> {
         )
       )
     )
-    .filter((promotion): promotion is Promotion => Boolean(promotion))
+    .filter((promotion): promotion is Promotion => promotion !== undefined && !isPromotionExpired(promotion.validity))
     .sort((a, b) => a.title.localeCompare(b.title));
 
   return {
@@ -710,6 +710,58 @@ function outletToLinkedItem(outlet: Supermarket): LinkedItem {
 export function getBrandPromotions(promotions: Promotion[], brandId: string, limit?: number) {
   const relevant = promotions.filter((promotion) => promotion.brand.id === brandId);
   return typeof limit === "number" ? relevant.slice(0, limit) : relevant;
+}
+
+export function isPromotionExpired(validity: string, now = new Date()) {
+  const endDate = getPromotionEndDate(validity);
+  if (!endDate) return false;
+
+  return dateKey(endDate, "UTC") < dateKey(now, "Asia/Singapore");
+}
+
+function getPromotionEndDate(validity: string) {
+  const datePattern = /\b(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}|\d{1,2}[/-]\d{1,2}[/-]\d{4})\b/g;
+  const matches = [...validity.matchAll(datePattern)];
+  const lastDate = matches.at(-1)?.[0];
+  if (!lastDate) return undefined;
+
+  const isoDate = lastDate.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  const numericDate = lastDate.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  const dayFirstDate = lastDate.match(/^(\d{1,2})\s+([A-Za-z]{3,9}),?\s+(\d{4})$/);
+  const monthFirstDate = lastDate.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})$/);
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const monthIndex = (name: string) => months.findIndex((month) => month === name.slice(0, 3).toLowerCase());
+
+  if (isoDate) return makeUtcDate(Number(isoDate[1]), Number(isoDate[2]), Number(isoDate[3]));
+  if (numericDate) return makeUtcDate(Number(numericDate[3]), Number(numericDate[2]), Number(numericDate[1]));
+  if (dayFirstDate) {
+    const month = monthIndex(dayFirstDate[2]);
+    return month < 0 ? undefined : makeUtcDate(Number(dayFirstDate[3]), month + 1, Number(dayFirstDate[1]));
+  }
+  if (monthFirstDate) {
+    const month = monthIndex(monthFirstDate[1]);
+    return month < 0 ? undefined : makeUtcDate(Number(monthFirstDate[3]), month + 1, Number(monthFirstDate[2]));
+  }
+
+  return undefined;
+}
+
+function makeUtcDate(year: number, month: number, day: number) {
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return undefined;
+  return date;
+}
+
+function dateKey(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
 export function getOutletPromotions(promotions: Promotion[], outlet: Supermarket, limit?: number) {

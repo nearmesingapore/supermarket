@@ -1,6 +1,6 @@
 import { getSupermarketBrandPages, type DirectoryData } from "./airtable";
 
-const STATIC_SITEMAP_PATHS = ["/", "/directory", "/supermarkets", "/grocery-stores", "/convenience-stores", "/general-stores", "/brands", "/neighbourhoods"];
+const STATIC_SITEMAP_PATHS = ["/", "/about", "/contact", "/privacy-policy", "/directory", "/supermarkets", "/grocery-stores", "/convenience-stores", "/general-stores", "/brands", "/neighbourhoods"];
 
 export function resolveSiteUrl(site: string | URL | undefined) {
   return (site?.toString() || "https://supermarket.sg").replace(/\/$/, "");

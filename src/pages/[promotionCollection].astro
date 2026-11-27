@@ -24,20 +24,19 @@ const outletCount = brand
 const isShengSiongPage = collection.slug === "sheng-siong-promotions";
 const isFairPricePage = collection.slug === "fairprice-promotions";
 const isGiantPage = collection.slug === "giant-promotions";
-const hasSeoArticle = isShengSiongPage || isFairPricePage || isGiantPage;
 const title = isShengSiongPage
   ? "Sheng Siong Promotions"
   : isFairPricePage
-    ? "FairPrice Promotions – NTUC FairPrice Deals Updated Weekly"
+    ? "FairPrice Promotions in Singapore"
     : isGiantPage
-      ? "Giant Promotions – Giant Supermarket Deals Updated Weekly"
+      ? "Giant Promotions in Singapore"
     : collection.label;
 const description = isShengSiongPage
   ? "Browse all current Sheng Siong promotions today in Singapore."
   : isFairPricePage
-    ? "Browse all current NTUC FairPrice promotions in Singapore. Updated weekly with the latest Price Drop deals, weekly catalogues, Link card offers, CHAS discounts & more."
+    ? "Browse FairPrice supermarket offers in Singapore. Check each retailer flyer for final dates, exclusions, and availability."
   : isGiantPage
-    ? "Browse all current Giant supermarket promotions in Singapore. Updated weekly with Super Savings deals, Value Heroes, yuu rewards, CHAS discounts, senior offers & more."
+    ? "Browse Giant supermarket offers in Singapore. Check each retailer flyer for final dates, exclusions, and availability."
   : `Browse current ${collection.label.toLowerCase()} in Singapore, with links to ${brand?.name || "brand"} outlet pages and full promotion details.`;
 const h1 = isShengSiongPage
   ? "Sheng Siong Promotions – Latest Deals"
@@ -53,14 +52,6 @@ const heroImage = isShengSiongPage
     : isGiantPage
       ? "/images/giantsupermarketpromotions-banner.png"
     : brand?.imageUrl;
-const lastUpdatedDate = new Date();
-const lastUpdatedIso = lastUpdatedDate.toISOString();
-const lastUpdatedLabel = new Intl.DateTimeFormat("en-SG", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "Asia/Singapore"
-}).format(lastUpdatedDate);
 const shengSiongFaqItems: BrandFaqItem[] = [
   {
     question: "What is the Sheng Siong promotion today?",
@@ -72,9 +63,9 @@ const shengSiongFaqItems: BrandFaqItem[] = [
   {
     question: "When does Sheng Siong release new promotions?",
     answer:
-      "Sheng Siong commonly releases short-term specials and longer campaign promotions throughout the week. This page is updated whenever new active promotions are added to the promotion feed.",
+      "Sheng Siong releases short-term specials and longer campaign promotions. Check the validity dates on each listing and confirm terms with the retailer.",
     visibleText:
-      "When does Sheng Siong release new promotions?\nSheng Siong commonly releases short-term specials and longer campaign promotions throughout the week. This page is updated whenever new active promotions are added to the promotion feed."
+      "When does Sheng Siong release new promotions?\nSheng Siong releases short-term specials and longer campaign promotions. Check the validity dates on each listing and confirm terms with the retailer."
   },
   {
     question: "Are Sheng Siong promotions available at all outlets?",
@@ -239,11 +230,6 @@ const faqSchema = isShengSiongPage
         <p class="eyebrow">Promotions</p>
         <h1 class="page-title mt-4">{h1}</h1>
         <p class="page-intro mt-6 max-w-3xl">{description}</p>
-        {hasSeoArticle && (
-          <p class="mt-5 text-sm font-semibold text-muted">
-            Last updated <time datetime={lastUpdatedIso}>{lastUpdatedLabel}</time>
-          </p>
-        )}
       </div>
       {brand && <a class="fine-link text-sm font-semibold" href={canonicalPath(`/brands/${brand.slug}`)}>{brand.name} brand page</a>}
     </div>
@@ -522,7 +508,7 @@ const faqSchema = isShengSiongPage
             </section>
 
             <p class="border-t border-line pt-6 text-sm leading-6 text-muted">
-              Promotions on this page are updated regularly. Prices and availability are subject to change. Always verify current details with the full promotion listing or your nearest FairPrice outlet.
+              Promotion dates and details can change. Confirm prices, availability, and terms with FairPrice before making a purchase.
             </p>
           </div>
         </div>
@@ -665,7 +651,7 @@ const faqSchema = isShengSiongPage
             </section>
 
             <p class="border-t border-line pt-6 text-sm leading-6 text-muted">
-              Promotions on this page are updated regularly. Prices, discount rates, and applicable days are subject to change. Always verify current details with the full promotion listing or your nearest Giant outlet.
+              Promotion dates and details can change. Confirm prices, eligibility, and terms with Giant before making a purchase.
             </p>
           </div>
         </div>

@@ -6,6 +6,7 @@ import {
   getDirectoryData,
   getFirstInitial,
   getSupermarketBrandPages,
+  isPromotionExpired,
   isValidNeighbourhoodName,
   resetDirectoryCacheForTests,
   resolveLinks
@@ -17,6 +18,21 @@ afterEach(() => {
   resetDirectoryCacheForTests();
   delete process.env.AIRTABLE_API_KEY;
   delete process.env.AIRTABLE_BASE_ID;
+});
+
+describe("isPromotionExpired", () => {
+  const today = new Date("2026-11-27T04:00:00.000Z");
+
+  test("expires promotions after their stated end date using Singapore time", () => {
+    expect(isPromotionExpired("2 Apr 2026 to 24 June 2026", today)).toBe(true);
+    expect(isPromotionExpired("1 Jan 2026 to 31 Dec 2026", today)).toBe(false);
+    expect(isPromotionExpired("1 Nov 2026 to 27 Nov 2026", today)).toBe(false);
+  });
+
+  test("keeps promotions without a parseable end date", () => {
+    expect(isPromotionExpired("Weekly offers, check in-store", today)).toBe(false);
+    expect(isPromotionExpired("1 Nov 2026 to 31 Feb 2026", today)).toBe(false);
+  });
 });
 
 describe("assertAirtableEnv", () => {
@@ -494,7 +510,7 @@ describe("getDirectoryData", () => {
             fields: {
               fldrSaNXhuOTMYwvZ: "FairPrice Weekly Deals",
               fldsobknyCZSzcvD4: "Weekly-Deals",
-              fldM0nFBIYYMSXafz: "21 May 2026 to 10 June 2026",
+              fldM0nFBIYYMSXafz: "21 May 2099 to 10 June 2099",
               fldS9EKQmcjlegPgy: "Save on pantry staples.\n\nSource: FairPrice",
               fld1umirXIZzBLFPP: "https://example.com/fairprice.jpg"
             }
