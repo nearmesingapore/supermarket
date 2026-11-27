@@ -1,7 +1,3 @@
-import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
 export type AirtableRecord = {
   id: string;
   fields: Record<string, unknown>;
@@ -20,16 +16,8 @@ export type TaxonomyItem = LinkedItem & {
   count: number;
 };
 
-export type AffiliateBanner = {
-  affiliateLink: string;
-  imageUrl: string;
-  altText: string;
-};
-
 type CategoryDetails = {
   category?: string;
-  affiliateBanner?: AffiliateBanner;
-  affiliateBanner2?: AffiliateBanner;
 };
 
 export type Supermarket = {
@@ -57,8 +45,6 @@ export type Supermarket = {
   gettingThereByPublicTransport: string;
   nearbyBusServices: string;
   nearbyLandmarks: string;
-  affiliateBanner?: AffiliateBanner;
-  affiliateBanner2?: AffiliateBanner;
   featured: boolean;
 };
 
@@ -287,13 +273,9 @@ const FIELDS = {
     name: ["fld5fDN0H0461Oq1V", "Name"],
     slug: ["fld4fkwSoz7qSoQEq", "Slug"]
   },
-  affiliateCategories: {
+  categories: {
     outletName: ["fldFoFDlEBejqe0dp", "Outlet Name"],
-    category: ["fldJm83meJBBUanjh", "Category"],
-    affiliateLink: ["fldk8snhvkF8tDEce", "Affiliate Link 1", "Affiliate Link"],
-    bannerImage: ["fldmyBi6BM3Aqf6hM", "Banner Image 1", "Banner Image"],
-    affiliateLink2: ["fld087EOtyfvfCRXu", "Affiliate Link 2", "Affiliate 2"],
-    bannerImage2: ["fld83zBs06obBUZAy", "Banner 2"]
+    category: ["fldJm83meJBBUanjh", "Category"]
   },
   promotions: {
     shengSiongPromotions: {
@@ -336,7 +318,6 @@ type OutletFieldsConfig =
   | typeof FIELDS.generalStores;
 
 let directoryCache: Promise<DirectoryData> | undefined;
-const projectRoot = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
 export function assertAirtableEnv(env: EnvSource = process.env) {
   const apiKey = env.AIRTABLE_API_KEY || env.AIRTABLE_PERSONAL_ACCESS_TOKEN;
@@ -467,14 +448,14 @@ async function loadDirectoryData(): Promise<DirectoryData> {
   );
   const mrtStations = createLookup(mrtRecords, FIELDS.mrtStations.name, FIELDS.mrtStations.slug);
 
-  const [supermarketRecords, groceryStoreRecords, convenienceStoreRecords, generalStoreRecords, affiliateCategoryRecords] = await Promise.all([
+  const [supermarketRecords, groceryStoreRecords, convenienceStoreRecords, generalStoreRecords, categoryRecords] = await Promise.all([
     fetchAirtableRecords(baseId, TABLES.supermarkets, apiKey),
     fetchAirtableRecords(baseId, TABLES.groceryStores, apiKey),
     fetchAirtableRecords(baseId, TABLES.convenienceStores, apiKey),
     fetchAirtableRecords(baseId, TABLES.generalStores, apiKey),
     fetchAirtableRecords(baseId, TABLES.categories, apiKey)
   ]);
-  const categoryDetails = createCategoryDetailsLookup(affiliateCategoryRecords);
+  const categoryDetails = createCategoryDetailsLookup(categoryRecords);
 
   if (supermarketRecords.length === 0) {
     throw new Error(
@@ -573,34 +554,11 @@ function createCategoryDetailsLookup(records: AirtableRecord[]) {
   const details = new Map<string, CategoryDetails>();
 
   for (const record of records) {
-    const outletName = readFieldString(record.fields, FIELDS.affiliateCategories.outletName);
-    const category = readFieldString(record.fields, FIELDS.affiliateCategories.category);
-    const affiliateLink = readFieldString(record.fields, FIELDS.affiliateCategories.affiliateLink);
-    const imageUrl = readCategoryBannerImageUrl(readField(record.fields, FIELDS.affiliateCategories.bannerImage));
-    const affiliateLink2 = readFieldString(record.fields, FIELDS.affiliateCategories.affiliateLink2);
-    const imageUrl2 = readCategoryBannerImageUrl(readField(record.fields, FIELDS.affiliateCategories.bannerImage2));
+    const outletName = readFieldString(record.fields, FIELDS.categories.outletName);
+    const category = readFieldString(record.fields, FIELDS.categories.category);
+    if (!outletName || !category) continue;
 
-    if (!outletName || (!category && (!affiliateLink || !imageUrl) && (!affiliateLink2 || !imageUrl2))) continue;
-
-    details.set(normalizeComparable(outletName), {
-      category,
-      affiliateBanner:
-        affiliateLink && imageUrl
-          ? {
-              affiliateLink,
-              imageUrl,
-              altText: `${outletName} affiliate banner`
-            }
-          : undefined,
-      affiliateBanner2:
-        affiliateLink2 && imageUrl2
-          ? {
-              affiliateLink: affiliateLink2,
-              imageUrl: imageUrl2,
-              altText: `${outletName} affiliate banner 2`
-            }
-          : undefined
-    });
+    details.set(normalizeComparable(outletName), { category });
   }
 
   return details;
@@ -612,9 +570,7 @@ function attachCategoryDetails<T extends Supermarket>(outlet: T, details: Map<st
 
   return {
     ...outlet,
-    category: categoryDetails.category || outlet.category,
-    affiliateBanner: categoryDetails.affiliateBanner || outlet.affiliateBanner,
-    affiliateBanner2: categoryDetails.affiliateBanner2 || outlet.affiliateBanner2
+    category: categoryDetails.category || outlet.category
   };
 }
 
@@ -886,29 +842,6 @@ function normalizeComparable(value: string) {
 
 function readImageUrl(value: unknown) {
   return readImageUrlList(value)[0] || "";
-}
-
-function readCategoryBannerImageUrl(value: unknown) {
-  return readLocalAttachmentImageUrl(value) || readImageUrl(value);
-}
-
-function readLocalAttachmentImageUrl(value: unknown) {
-  if (!Array.isArray(value)) return "";
-
-  for (const attachment of value) {
-    const imageUrl = publicImageUrlForAttachment(readString(attachment, "filename"));
-    if (imageUrl) return imageUrl;
-  }
-
-  return "";
-}
-
-function publicImageUrlForAttachment(filename: string) {
-  const safeFilename = filename.trim().split(/[\\/]/).pop() || "";
-  if (!safeFilename) return "";
-
-  const imagePath = join(projectRoot, "public", "images", safeFilename);
-  return existsSync(imagePath) ? `/images/${encodeURIComponent(safeFilename)}` : "";
 }
 
 function readImageUrlList(value: unknown): string[] {

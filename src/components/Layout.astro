@@ -72,8 +72,6 @@ const imageUrl = image.startsWith("http") ? image : `${site}${image}`;
 
         event.target.setAttribute("data-image-failed", "true");
         event.target.setAttribute("aria-hidden", "true");
-        event.target.closest("[data-affiliate-banner]")?.setAttribute("hidden", "");
-
         const frame = event.target.parentElement;
         if (!frame || frame.querySelector("[data-image-fallback]")) return;
 

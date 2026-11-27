@@ -411,29 +411,14 @@ describe("getDirectoryData", () => {
             id: "category-row-1",
             fields: {
               fldFoFDlEBejqe0dp: "FairPrice Tampines",
-              fldJm83meJBBUanjh: "Hypermarket",
-              fldk8snhvkF8tDEce: "https://affiliate.example/fairprice",
-              fldmyBi6BM3Aqf6hM: [
-                {
-                  url: "https://cdn.example/fairprice-banner.jpg",
-                  filename: "payless-groceria-online-groeceries-shopee.png"
-                }
-              ],
-              fld087EOtyfvfCRXu: "https://affiliate.example/fairprice-second",
-              fld83zBs06obBUZAy: [
-                {
-                  url: "https://cdn.example/fairprice-banner-2.jpg",
-                  filename: "air fryer paper liner singapore portrait.png"
-                }
-              ]
+              fldJm83meJBBUanjh: "Hypermarket"
             }
           },
           {
             id: "category-row-2",
             fields: {
               fldFoFDlEBejqe0dp: "Little Farms Katong Point",
-              fldJm83meJBBUanjh: "Specialty Grocery",
-              fldk8snhvkF8tDEce: "https://affiliate.example/little-farms"
+              fldJm83meJBBUanjh: "Specialty Grocery"
             }
           }
         ],
@@ -452,18 +437,6 @@ describe("getDirectoryData", () => {
 
     expect(data.supermarkets[0].category).toBe("Hypermarket");
     expect(data.groceryStores[0].category).toBe("Specialty Grocery");
-    expect(data.supermarkets[0].affiliateBanner).toEqual({
-      affiliateLink: "https://affiliate.example/fairprice",
-      imageUrl: "/images/payless-groceria-online-groeceries-shopee.png",
-      altText: "FairPrice Tampines affiliate banner"
-    });
-    expect(data.supermarkets[0].affiliateBanner2).toEqual({
-      affiliateLink: "https://affiliate.example/fairprice-second",
-      imageUrl: "/images/air%20fryer%20paper%20liner%20singapore%20portrait.png",
-      altText: "FairPrice Tampines affiliate banner 2"
-    });
-    expect(data.groceryStores[0].affiliateBanner).toBeUndefined();
-    expect(data.groceryStores[0].affiliateBanner2).toBeUndefined();
   });
 
   test("normalizes brand promotion tables and resolves them to the matching brand", async () => {
